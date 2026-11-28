@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import ComplaintForm, ComplaintReviewForm
 from .models import Complaint
@@ -11,7 +12,7 @@ def my_complaints(request):
         messages.error(request, "Only residents can access the resident complaint list.")
         return redirect('dashboard_redirect')
 
-    complaints = Complaint.objects.filter(resident=request.user)
+    complaints = Complaint.objects.filter(resident=request.user).select_related('resident')
     return render(request, 'complaints/my_complaints.html', {'complaints': complaints})
 
 
@@ -26,7 +27,8 @@ def file_complaint(request):
         if form.is_valid():
             complaint = form.save(commit=False)
             complaint.resident = request.user
-            complaint.save()
+            with transaction.atomic():
+                complaint.save()
             messages.success(request, "Noise complaint submitted successfully.")
             return redirect('my_complaints')
         else:
@@ -52,7 +54,8 @@ def edit_complaint(request, pk):
     if request.method == 'POST':
         form = ComplaintForm(request.POST, instance=complaint)
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                form.save()
             messages.success(request, f"Complaint #{complaint.id} updated successfully.")
             return redirect('my_complaints')
         else:
@@ -77,7 +80,8 @@ def delete_complaint(request, pk):
 
     if request.method == 'POST':
         complaint_id = complaint.id
-        complaint.delete()
+        with transaction.atomic():
+            complaint.delete()
         messages.success(request, f"Complaint #{complaint_id} has been deleted.")
         return redirect('my_complaints')
 
@@ -107,12 +111,13 @@ def review_complaint(request, pk):
         messages.error(request, "Access denied.")
         return redirect('dashboard_redirect')
 
-    complaint = get_object_or_404(Complaint, pk=pk)
+    complaint = get_object_or_404(Complaint.objects.select_related('resident'), pk=pk)
 
     if request.method == 'POST':
         form = ComplaintReviewForm(request.POST, instance=complaint)
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                form.save()
             messages.success(request, f"Complaint #{complaint.id} updated to '{complaint.get_status_display()}'.")
             return redirect('manage_complaints')
         else:

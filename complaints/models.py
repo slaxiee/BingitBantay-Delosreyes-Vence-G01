@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MinLengthValidator
 from django.db import models
 
 
@@ -33,7 +34,7 @@ class Complaint(models.Model):
     incident_time = models.DateTimeField()
     noise_type = models.CharField(max_length=30, choices=NOISE_TYPE_CHOICES)
     severity = models.CharField(max_length=15, choices=SEVERITY_CHOICES, default='medium')
-    description = models.TextField()
+    description = models.TextField(validators=[MinLengthValidator(10)])
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='filed')
     staff_remarks = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

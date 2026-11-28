@@ -3,6 +3,8 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import transaction
+from django.views.decorators.http import require_POST
 from .forms import UserRegisterForm, UserProfileForm
 from .models import User
 
@@ -18,7 +20,8 @@ def register_view(request):
             else:
                 user.is_approved = True
                 messages.success(request, "Account created successfully! You can now log in.")
-            user.save()
+            with transaction.atomic():
+                user.save()
             return redirect('login')
     else:
         form = UserRegisterForm()
@@ -67,27 +70,39 @@ def dashboard_redirect(request):
 
 @login_required
 def resident_dashboard(request):
+    if getattr(request.user, 'role', '') != 'resident':
+        messages.error(request, "Access denied. This dashboard is for residents only.")
+        return redirect('dashboard_redirect')
     return render(request, 'accounts/resident_dashboard.html')
 
 
 @login_required
 def tanod_dashboard(request):
+    if getattr(request.user, 'role', '') != 'tanod' and not request.user.is_superuser:
+        messages.error(request, "Access denied. This dashboard is for Barangay Tanods only.")
+        return redirect('dashboard_redirect')
     return render(request, 'accounts/tanod_dashboard.html')
 
 
 @login_required
 def official_dashboard(request):
+    if getattr(request.user, 'role', '') != 'official' and not request.user.is_superuser:
+        messages.error(request, "Access denied. This dashboard is for Barangay Officials only.")
+        return redirect('dashboard_redirect')
     pending_staff = User.objects.filter(role__in=['tanod', 'official'], is_approved=False)
     return render(request, 'accounts/official_dashboard.html', {'pending_staff': pending_staff})
 
 
 @login_required
+@require_POST
 def approve_staff(request, user_id):
     if getattr(request.user, 'role', '') != 'official' and not request.user.is_superuser:
+        messages.error(request, "Access denied. Only Barangay Officials can approve staff accounts.")
         return redirect('dashboard_redirect')
     staff_user = get_object_or_404(User, id=user_id)
-    staff_user.is_approved = True
-    staff_user.save()
+    with transaction.atomic():
+        staff_user.is_approved = True
+        staff_user.save()
     messages.success(request, f"{staff_user.get_full_name() or staff_user.username} has been approved.")
     return redirect('official_dashboard')
 
@@ -97,7 +112,8 @@ def profile_view(request):
     if request.method == 'POST':
         form = UserProfileForm(request.POST, request.FILES, instance=request.user)
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                form.save()
             messages.success(request, "Profile updated successfully.")
             return redirect('profile')
         else:

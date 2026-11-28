@@ -27,7 +27,10 @@
                             <td class="text-muted">{{ staff.username }}</td>
                             <td><span class="badge bg-secondary text-white">{{ staff.get_role_display }}</span></td>
                             <td class="text-end">
-                                <a href="{% url 'approve_staff' staff.id %}" class="btn btn-sm btn-dark px-3">Approve</a>
+                                <form method="post" action="{% url 'approve_staff' staff.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-dark px-3">Approve</button>
+                                </form>
                             </td>
                         </tr>
                         {% empty %}
