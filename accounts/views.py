@@ -29,9 +29,6 @@ def register_view(request):
 
 
 def login_view(request):
-    if request.user.is_authenticated:
-        return redirect('dashboard_redirect')
-
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
         for field in form.fields.values():
@@ -44,6 +41,8 @@ def login_view(request):
             login(request, user)
             return redirect('dashboard_redirect')
     else:
+        if request.user.is_authenticated:
+            logout(request)
         form = AuthenticationForm()
         for field in form.fields.values():
             field.widget.attrs.update({'class': 'form-control'})

@@ -1,15 +1,70 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="row">
-    <div class="col-12">
-        <div class="card p-4 p-md-5">
-            <span class="badge bg-dark text-white w-auto align-self-start mb-2 px-3 py-2 rounded-pill font-monospace small">Barangay Tanod Portal</span>
-            <h2 class="fw-bold text-dark mb-2">Welcome, {{ user.get_full_name|default:user.username }}</h2>
-            <p class="text-muted mb-4">Manage active neighborhood response alerts and dispatch logs here.</p>
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Hero Header Card -->
+        <div class="card border-0 overflow-hidden mb-4">
+            <div class="p-4 p-md-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #0369a1 100%);">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 px-3 py-2 rounded-pill font-monospace small mb-3">
+                            <i class="bi bi-shield-shaded me-1"></i> BARANGAY TANOD PORTAL
+                        </span>
+                        <h1 class="fw-bold mb-2">Officer {{ user.get_full_name|default:user.username }}</h1>
+                        <p class="text-white text-opacity-75 mb-0">
+                            Monitor active community noise reports, conduct field verification, and log patrol resolution remarks.
+                        </p>
+                    </div>
+                    <a href="{% url 'manage_complaints' %}" class="btn btn-primary px-4 py-2">
+                        <i class="bi bi-inboxes-fill me-1"></i> Review Noise Complaints
+                    </a>
+                </div>
+            </div>
+        </div>
 
-            <div class="d-flex flex-wrap gap-2">
-                <a href="{% url 'manage_complaints' %}" class="btn btn-dark">Review Noise Complaints</a>
+        <!-- Operational Cards -->
+        <div class="row g-4">
+            <div class="col-md-7">
+                <div class="card h-100 p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary" style="width: 48px; height: 48px; font-size: 1.35rem;">
+                            <i class="bi bi-broadcast"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0">Patrol Dispatch Queue</h5>
+                            <span class="text-muted small">Filter &amp; respond to resident reports</span>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-4">
+                        View all incoming disturbances sorted by filing time, filter by <strong>Filed</strong>, <strong>Under Review</strong>, or <strong>Resolved</strong>, and record on-site patrol notes.
+                    </p>
+                    <div class="mt-auto">
+                        <a href="{% url 'manage_complaints' %}" class="btn btn-dark w-100">
+                            Open Complaint Queue <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card h-100 p-4">
+                    <h6 class="fw-bold text-uppercase text-muted small mb-3">Patrol Response Protocol</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-3 mb-0">
+                        <li class="d-flex gap-2">
+                            <span class="badge bg-secondary rounded-pill align-self-start">1</span>
+                            <span>Verify location and severity level in the queue.</span>
+                        </li>
+                        <li class="d-flex gap-2">
+                            <span class="badge bg-primary rounded-pill align-self-start">2</span>
+                            <span>Set status to <strong>Under Review</strong> upon dispatch.</span>
+                        </li>
+                        <li class="d-flex gap-2">
+                            <span class="badge bg-success rounded-pill align-self-start">3</span>
+                            <span>Log warning/mediation notes and mark <strong>Resolved</strong>.</span>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
