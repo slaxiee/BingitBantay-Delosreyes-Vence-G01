@@ -1,43 +1,76 @@
 {% extends 'base.html' %}
+
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-10">
+    <div class="col-lg-10">
+        <!-- Hero Header Card -->
+        <div class="card border-0 overflow-hidden mb-4">
+            <div class="p-4 p-md-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #1d4ed8 100%);">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 px-3 py-2 rounded-pill font-monospace small mb-3">
+                            <i class="bi bi-building-check me-1"></i> BARANGAY OFFICIAL PORTAL
+                        </span>
+                        <h1 class="fw-bold mb-2">Welcome, {{ user.get_full_name|default:user.username }}</h1>
+                        <p class="text-white text-opacity-75 mb-0">
+                            Oversee barangay-wide noise complaint resolution and verify newly registered Tanod &amp; Official accounts.
+                        </p>
+                    </div>
+                    <a href="{% url 'manage_complaints' %}" class="btn btn-primary px-4 py-2">
+                        <i class="bi bi-clipboard2-data-fill me-1"></i> Review Noise Complaints
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Staff Approval Queue Card -->
         <div class="card p-4 p-md-5">
-            <span class="badge bg-primary text-white w-auto align-self-start mb-2 px-3 py-2 rounded-pill font-monospace small">Official Control Panel</span>
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-                <h2 class="fw-bold text-dark mb-0">Barangay Official Dashboard</h2>
-                <a href="{% url 'manage_complaints' %}" class="btn btn-dark">Review Noise Complaints</a>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h4 class="fw-bold mb-1">Pending Staff Approvals</h4>
+                    <p class="text-muted small mb-0">Approve verified Barangay Tanods and Officials before granting dashboard access.</p>
+                </div>
+                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">
+                    {{ pending_staff|length }} Pending
+                </span>
             </div>
 
-            <h5 class="fw-semibold fs-5 mb-3">Pending Staff Approvals</h5>
-            <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="py-3">Name</th>
-                            <th class="py-3">Username</th>
-                            <th class="py-3">Role</th>
-                            <th class="py-3 text-end">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for staff in pending_staff %}
-                        <tr>
-                            <td class="fw-medium">{{ staff.get_full_name|default:"N/A" }}</td>
-                            <td class="text-muted">{{ staff.username }}</td>
-                            <td><span class="badge bg-secondary text-white">{{ staff.get_role_display }}</span></td>
-                            <td class="text-end">
-                                <a href="{% url 'approve_staff' staff.id %}" class="btn btn-sm btn-dark px-3">Approve</a>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="4" class="text-center text-muted py-4">No pending accounts waiting for approval.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+            {% if pending_staff %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Contact</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for staff in pending_staff %}
+                            <tr>
+                                <td class="fw-semibold">{{ staff.get_full_name|default:staff.username }}</td>
+                                <td class="text-muted">@{{ staff.username }}</td>
+                                <td><span class="badge bg-info text-dark text-uppercase">{{ staff.role }}</span></td>
+                                <td>{{ staff.contact_number|default:"—" }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'approve_staff' staff.id %}" class="btn btn-sm btn-dark">
+                                        <i class="bi bi-check-lg me-1"></i> Approve Account
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4 bg-light rounded-4">
+                    <i class="bi bi-check-circle text-success fs-3 d-block mb-2"></i>
+                    <p class="fw-semibold mb-1">All staff accounts are verified</p>
+                    <p class="text-muted small mb-0">No pending Tanod or Official registration requests right now.</p>
+                </div>
+            {% endif %}
         </div>
     </div>
 </div>
