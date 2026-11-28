@@ -1,15 +1,77 @@
 {% extends 'base.html' %}
-{% block content %}
-<div class="row">
-    <div class="col-12">
-        <div class="card p-4 p-md-5">
-            <span class="badge bg-secondary text-white w-auto align-self-start mb-2 px-3 py-2 rounded-pill font-monospace small">Resident Portal</span>
-            <h2 class="fw-bold text-dark mb-2">Welcome, {{ user.get_full_name|default:user.username }}</h2>
-            <p class="text-muted mb-4">You are logged in as a community resident. Use this space to monitor reports and local updates.</p>
 
-            <div class="d-flex flex-wrap gap-2">
-                <a href="{% url 'file_complaint' %}" class="btn btn-dark">File a Noise Complaint</a>
-                <a href="{% url 'my_complaints' %}" class="btn btn-outline-dark">View My Complaints</a>
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Hero Header Card -->
+        <div class="card border-0 overflow-hidden mb-4">
+            <div class="p-4 p-md-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1d4ed8 100%);">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 px-3 py-2 rounded-pill font-monospace small mb-3">
+                            <i class="bi bi-house-heart me-1"></i> RESIDENT PORTAL
+                        </span>
+                        <h1 class="fw-bold mb-2">Welcome, {{ user.get_full_name|default:user.username }}</h1>
+                        <p class="text-white text-opacity-75 mb-0">
+                            Report neighborhood noise disturbances, monitor patrol dispatch status, and manage your submitted cases.
+                        </p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'file_complaint' %}" class="btn btn-primary px-4 py-2">
+                            <i class="bi bi-plus-circle me-1"></i> File a Noise Complaint
+                        </a>
+                        <a href="{% url 'my_complaints' %}" class="btn btn-outline-light px-4 py-2">
+                            <i class="bi bi-list-check me-1"></i> View My Complaints
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Cards Grid -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100 p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary" style="width: 48px; height: 48px; font-size: 1.35rem;">
+                            <i class="bi bi-megaphone-fill"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0">Report a Disturbance</h5>
+                            <span class="text-muted small">Submit an incident log</span>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-4">
+                        Log loud videoke, late-night parties, construction noise, or unattended animal disturbances with exact purok/street landmarks and severity level.
+                    </p>
+                    <div class="mt-auto">
+                        <a href="{% url 'file_complaint' %}" class="btn btn-dark w-100">
+                            Start New Report <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card h-100 p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success" style="width: 48px; height: 48px; font-size: 1.35rem;">
+                            <i class="bi bi-clipboard2-pulse-fill"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0">Track Case Progress</h5>
+                            <span class="text-muted small">Live status &amp; patrol notes</span>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-4">
+                        Check whether your complaint is <strong>Filed</strong>, <strong>Under Review</strong>, or <strong>Resolved</strong>, read Barangay Tanod remarks, or edit pending reports.
+                    </p>
+                    <div class="mt-auto">
+                        <a href="{% url 'my_complaints' %}" class="btn btn-outline-dark w-100">
+                            Open My Complaints <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
